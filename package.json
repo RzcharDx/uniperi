@@ -1,0 +1,16 @@
+{
+  "description": "UniPeri — 一个软件管全部外设：跨品牌鼠标/键盘/耳机统一配置，轻量、无账号、无遥测",
+  "license": "MIT",
+  "name": "uniperi",
+  "scripts": {
+    "build": "bun build src/web/app.ts --outdir dist --minify",
+    "compile": "bun run build && bun build src/server.ts --compile --outfile dist/uniperi",
+    "dev": "bun --watch src/server.ts",
+    "start": "bun run build && bun src/server.ts",
+    "test": "bun test",
+    "compile:win": "bun run build && bun build src/server.ts --compile --target=bun-windows-x64 --outfile dist/UniPeri.exe",
+    "compile:win:host": "bun run build && bun build src/server.ts --compile --target=bun-windows-x64 --windows-icon=assets/icon.ico --windows-title=UniPeri --windows-publisher=UniPeri --windows-version=0.1.0.0 --windows-description=\"UniPeri 统一外设管理\" --outfile dist/UniPeri.exe"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
