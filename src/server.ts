@@ -106,7 +106,7 @@ const url = `http://127.0.0.1:${server.port}`;
 log(`UniPeri 已启动：${url} 平台=${process.platform} 演示模式=${store.get().demoMode ? "开" : "关"} 真实设备=${enumerateHidDevices().length}`);
 console.log("关闭这个窗口（或按 Ctrl+C）即可退出 UniPeri。");
 
-if (!process.env.UNIPERI_NO_OPEN) {
+if (!process.env.UNIPERI_NO_OPEN && process.env.UNIPERI_NO_BROWSER !== "1") {
   try {
     if (process.platform === "win32") {
       spawn("cmd", ["/c", "start", "", url], { detached: true, stdio: "ignore" }).unref();
