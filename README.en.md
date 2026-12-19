@@ -40,12 +40,15 @@ macOS: see roadmap).
 Download `UniPeri.exe` and **double-click to run** — no installer,
 no Bun/Node required:
 
-1. Double-click `UniPeri.exe`. A black console window appears (showing the
-   startup address) and the GUI opens automatically in your default browser
-   (http://127.0.0.1:17654; the port auto-increments if taken).
+1. Double-click `UniPeri.exe` and the UniPeri app window opens directly —
+   a standalone window, no browser, no black console. The window embeds
+   Microsoft Edge WebView2 to render the UI while the local service runs in
+   the background (listening only on 127.0.0.1:17654, no outbound traffic).
+   Windows 11 / recent Windows 10 already include the WebView2 runtime; if
+   it is missing, the app shows a prompt — install it free from Microsoft,
+   or open the UI in a browser as a fallback.
 2. Config is stored at `%APPDATA%\UniPeri\config.json`.
-3. **To quit**: close the black console window, or press Ctrl+C in it.
-   Closing the browser tab does not exit the program.
+3. **To quit**: close the UniPeri window; the background service ends with it.
 4. On first run, Windows SmartScreen may show "Windows protected your PC" —
    because the exe is **not code-signed**. Click "More info" → "Run anyway".
    If you'd rather not trust a prebuilt binary, build it yourself from source
@@ -60,10 +63,11 @@ bun run compile:win:host   # when building on Windows: also embeds icon + versio
 
 Known limitations (honestly):
 
-- The exe is ~110 MB, mostly the embedded Bun runtime; the GUI itself is
-  ~13 KB. A future Tauri shell will shrink this substantially.
-- The GUI is a local web page (opened in your browser), not a native window.
-  The program only listens on 127.0.0.1 and makes no outbound connections.
+- The exe is ~121 MB, mostly the embedded Bun runtime and the .NET window
+  shell; the GUI itself is ~13 KB.
+- The window is a native WinForms + WebView2 shell (source in `shell/`)
+  rendering the local service's UI; the program only listens on 127.0.0.1
+  and makes no outbound connections.
 - **Real Windows peripheral detection is implemented** (Bun FFI calling
   setupapi.dll / hid.dll / kernel32: SetupAPI enumerates HID interfaces,
   HidD reads VID/PID/product strings/report lengths, devices are matched

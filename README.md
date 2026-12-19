@@ -37,10 +37,13 @@ bun run compile    # 打包单文件可执行程序 dist/uniperi
 
 下载 `UniPeri.exe` 后**双击即可运行**，不用安装、不用装 Bun/Node：
 
-1. 双击 `UniPeri.exe`，会弹出一个黑色控制台窗口（显示启动地址），
-   并自动用默认浏览器打开 GUI（http://127.0.0.1:17654 ，端口被占会自动顺延）。
+1. 双击 `UniPeri.exe`，直接打开 UniPeri 应用窗口（独立窗口，不打开浏览器、
+   没有黑色控制台）。窗口内嵌 Microsoft Edge WebView2 渲染界面，
+   本地服务在后台运行（只监听 127.0.0.1:17654，不对外联网）。
+   Windows 11 / 近期 Windows 10 已自带 WebView2 运行时；若缺失，
+   程序会弹窗提示，可从微软官网免费安装，或临时用浏览器打开。
 2. 配置保存在 `%APPDATA%\UniPeri\config.json`。
-3. **退出**：关闭那个黑色控制台窗口，或在窗口里按 Ctrl+C。关浏览器标签不会退出程序。
+3. **退出**：关闭 UniPeri 窗口即可，后台服务会随之结束。
 4. 首次运行 Windows 可能弹 SmartScreen「Windows 已保护你的电脑」——
    因为 exe **没有代码签名证书**。点「更多信息」→「仍要运行」即可；
    不放心的话可以对照源码自行用 `bun run compile:win` 构建。
@@ -54,9 +57,8 @@ bun run compile:win:host   # 在 Windows 上构建时用这个，额外带图标
 
 已知限制（说实话）：
 
-- exe 约 110 MB，主要是内嵌的 Bun 运行时；GUI 本身只有 ~13 KB，
-  后续迁 Tauri 壳可大幅缩小。
-- GUI 是本地网页（浏览器打开），不是原生窗口；程序只监听 127.0.0.1，不对外联网。
+- exe 约 121 MB，主要是内嵌的 Bun 运行时与 .NET 窗口外壳；GUI 本身只有 ~13 KB。
+- 窗口为原生 WinForms + WebView2 外壳（源码在 `shell/`），界面由本地服务提供；程序只监听 127.0.0.1，不对外联网。
 - **Windows 真实外设识别已实现**（Bun FFI 调 setupapi.dll / hid.dll /
   kernel32：SetupAPI 枚举 HID 接口、HidD 读 VID/PID/产品名/报表长度，
   按目录匹配后显示在设备列表；写入走 HidD_SetFeature / WriteFile，
