@@ -78,22 +78,6 @@ bun run compile:win:host   # 在 Windows 上构建时用这个，额外带图标
   架构上核心层（设备库 / 协议 / 配置 / 适配器）与 GUI 完全解耦，
   后续可平移到 Tauri 壳，核心代码不用改。详见 `docs/ARCHITECTURE.md`。
 
-## 架构：借协议，不抄代码
-
-我们向开源社区借的是**各品牌设备协议**（HID 报文格式与命令），
-GUI、架构、配置系统全部自研。许可证边界严格执行：
-
-| 上游项目 | 许可证 | UniPeri 的使用方式 |
-|---|---|---|
-| [PeriHub](https://github.com/hex-dump/perihub) | MIT | 可借鉴/适配并署名；也可作为外部适配器进程 |
-| [OpenMouse](https://openmouse.app) | AGPL-3.0 | **不复制代码**；仅外部进程适配，协议按事实重写 |
-| [HeadsetControl](https://github.com/Sapd/HeadsetControl) | GPL | **不复制代码**；仅外部进程适配 |
-| [OpenRGB](https://openrgb.org) | GPL-2.0 | **不复制代码**；仅外部进程适配（灯光） |
-| OpenRazer / Solaar / libratbag | GPL | **不复制代码**；仅引用其记录的协议事实重写编解码 |
-
-UniPeri 自有代码为 **MIT**。协议事实（报文布局、命令 ID、字节偏移）不受版权保护，
-我们的编解码实现是独立编写的，来源在每个协议模块头部注明。
-
 ## 协议实现状态（诚实清单）
 
 「已实现」= 编解码完成 + 字节级单测通过，**仍待真机写入验证**。

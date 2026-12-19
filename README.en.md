@@ -93,24 +93,6 @@ The goal is "lighter than vendor drivers and existing open-source projects":
   move to a Tauri shell later without core changes. See
   `docs/ARCHITECTURE.md`.
 
-## Architecture: borrow protocols, don't copy code
-
-What we borrow from the open-source community is **each brand's device
-protocol** (HID report formats and commands). The GUI, architecture and
-config system are all our own. License boundaries are strictly observed:
-
-| Upstream project | License | How UniPeri uses it |
-|---|---|---|
-| [PeriHub](https://github.com/hex-dump/perihub) | MIT | May adapt with attribution; also usable as an external adapter process |
-| [OpenMouse](https://openmouse.app) | AGPL-3.0 | **No code copied**; external-process adapter only, protocols rewritten from facts |
-| [HeadsetControl](https://github.com/Sapd/HeadsetControl) | GPL | **No code copied**; external-process adapter only |
-| [OpenRGB](https://openrgb.org) | GPL-2.0 | **No code copied**; external-process adapter only (lighting) |
-| OpenRazer / Solaar / libratbag | GPL / MIT | **No code copied**; only the protocol facts they document are used to rewrite codecs |
-
-UniPeri's own code is **MIT**. Protocol facts (report layouts, command IDs,
-byte offsets) are not copyrightable; our codec implementations are written
-independently, with sources noted at the top of each protocol module.
-
 ## Protocol implementation status (honest list)
 
 "Implemented" = codec complete + byte-level unit tests passing,
