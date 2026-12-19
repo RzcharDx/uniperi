@@ -2,10 +2,9 @@
 
 [中文](README.md) | **English**
 
-A unified, cross-brand configuration tool for mice, keyboards and headsets,
-replacing the pile of always-running vendor apps: Logitech G HUB, Razer Synapse,
-SteelSeries GG, Corsair iCUE, ATK / MCHOSE drivers, and more.
-**No account, no telemetry, local config, minimal background footprint.**
+A cross-brand configuration tool for mice, keyboards and headsets,
+replacing the pile of vendor apps (G HUB, Synapse, iCUE, …).
+No account, no telemetry, config stored locally.
 
 ## Screenshots
 
@@ -15,177 +14,57 @@ SteelSeries GG, Corsair iCUE, ATK / MCHOSE drivers, and more.
 
 ## Download (Windows)
 
-Download `UniPeri-v0.1.0-windows-x64.exe` from this repository's
-**GitHub Releases** page ([Releases](../../releases/latest)),
-verify it against `SHA256SUMS.txt` on the same page, then double-click to run.
-No installation required.
-
-## Quick start
-
-```bash
-bun install        # zero runtime dependencies — actually nothing to install
-bun run start      # build the frontend and start; open http://localhost:17654
-bun test           # unit tests
-bun run compile    # package a single-file executable at dist/uniperi
-```
-
-On launch it automatically detects your real local peripherals.
-**Demo mode is off by default** (you can enable sample devices in Settings
-to explore the full UI without hardware). Real devices are detected via
-USB HID enumeration (Windows: SetupAPI + HidD FFI; Linux: hidraw;
-macOS: see roadmap).
-
-## Windows build (UniPeri.exe)
-
-Download `UniPeri.exe` and **double-click to run** — no installer,
-no Bun/Node required:
-
-1. Double-click `UniPeri.exe` and the UniPeri app window opens directly —
-   a standalone window, no browser, no black console. The window embeds
-   Microsoft Edge WebView2 to render the UI while the local service runs in
-   the background (listening only on 127.0.0.1:17654, no outbound traffic).
-   Windows 11 / recent Windows 10 already include the WebView2 runtime; if
-   it is missing, the app shows a prompt — install it free from Microsoft,
-   or open the UI in a browser as a fallback.
-2. Config is stored at `%APPDATA%\UniPeri\config.json`.
-3. **To quit**: close the UniPeri window; the background service ends with it.
-4. On first run, Windows SmartScreen may show "Windows protected your PC" —
-   because the exe is **not code-signed**. Click "More info" → "Run anyway".
-   If you'd rather not trust a prebuilt binary, build it yourself from source
-   with `bun run compile:win`.
-
-Build the exe yourself (cross-compile from any platform):
-
-```bash
-bun run compile:win        # produces dist/UniPeri.exe (single file, frontend embedded)
-bun run compile:win:host   # when building on Windows: also embeds icon + version info
-```
-
-Known limitations (honestly):
-
-- The exe is ~121 MB, mostly the embedded Bun runtime and the .NET window
-  shell; the GUI itself is ~13 KB.
-- The window is a native WinForms + WebView2 shell (source in `shell/`)
-  rendering the local service's UI; the program only listens on 127.0.0.1
-  and makes no outbound connections.
-- **Real Windows peripheral detection is implemented** (Bun FFI calling
-  setupapi.dll / hid.dll / kernel32: SetupAPI enumerates HID interfaces,
-  HidD reads VID/PID/product strings/report lengths, devices are matched
-  against the catalog and shown in the device list; writes go through
-  HidD_SetFeature / WriteFile, reads through HidD_GetFeature / overlapped
-  ReadFile with timeout, with backup-before-write, read-back verification,
-  and auto-restore if you don't click "Keep" within 15 seconds).
-  **It has not yet been verified on real Windows hardware** — the dev
-  environment has no Windows machine, so the first real run is the
-  acceptance test. If a device isn't detected: in Settings →
-  "Peripheral detection diagnostics", click "Detect", then
-  "Copy diagnostics" and send the result back; logs live at
-  `%APPDATA%\UniPeri\uniperi.log`. Vendor drivers (G HUB / Synapse etc.)
-  running at the same time may claim the device — quit them before testing.
-
-## Why this stack
-
-The goal is "lighter than vendor drivers and existing open-source projects":
-
-- **Bun + TypeScript, zero runtime dependencies**: one process serves both
-  the backend API and the static GUI, and `bun build --compile` produces a
-  single-file executable. The frontend is hand-written vanilla TS,
-  ~13 KB after build. No Electron (100+ MB RAM), no accounts, no cloud.
-- The dev environment has no Rust toolchain or WebKitGTK, so Tauri could not
-  be built/verified here. Architecturally, the core layer (device catalog /
-  protocols / config / adapters) is fully decoupled from the GUI, so it can
-  move to a Tauri shell later without core changes. See
-  `docs/ARCHITECTURE.md`.
-
-## Device catalog coverage
-
-Fully integrated from upstream supported-device lists (facts: brand / model /
-VID / PID / protocol family): PeriHub (MIT), OpenMouse mice + keyboards
-(AGPL, facts only), OpenKey + VIA index (MIT), libratbag (MIT),
-HeadsetControl (GPL, facts only), OpenRGB keyboards/mice/headsets
-(GPL, facts only).
-Current catalog: **4,887 USB identities / 764 brands** (including ~600 VIA
-custom-keyboard makers; wired/receiver/Bluetooth variants of one model are
-separate rows): protocol implemented 2,265, partial 1,293, catalog-only 1,329.
-Full audit (per-source upstream counts / included / duplicates / excluded,
-plus the not-included list): `docs/catalog-audit.md`.
-Mainstream brands are all included: ASUS ROG/TUF, MSI, Gigabyte AORUS,
-HyperX, Cooler Master, Roccat, EVGA, NZXT, Alienware, Cherry, Ducky,
-Fnatic, Mountain, AOC, Lenovo Legion, plus ATK, MCHOSE, Pulsar, Lamzu,
-WLMouse, VGN, Rapoo, Dareu, AJAZZ, Royal Kludge, AULA, and more.
-The catalog is searchable at the bottom of the Devices page.
-Generator: `tools/gen-catalog.py`; data: `src/core/catalog-data.ts`.
-
-Writes use backup + read-back verification + 15-second timed undo —
-the app never pretends a write succeeded.
+Download `UniPeri.exe` from [GitHub Releases](../../releases/latest)
+and double-click to run — no installation.
+It opens the UniPeri app window directly (standalone window, no browser);
+the UI is rendered by system WebView2 (built into Windows 11 / recent
+Windows 10; the app prompts to install it if missing).
+The exe is unsigned — on the SmartScreen prompt, choose
+"More info" → "Run anyway".
+Config lives at `%APPDATA%\UniPeri\config.json`; close the window to quit.
 
 ## Features
 
-Three clean pages: **Devices → Profiles → Settings**.
-Visual style follows Apple HIG / Liquid Glass (referencing the open-source
-apple-design skill, dickwu/apple-design-skill, MIT): the content layer is a
-grouped list (light-grey background + white grouped cards / pure-black
-background + #1c1c1e cards in dark mode), while the functional layer
-(floating sidebar, capsule tab bar on narrow screens, toasts) uses Liquid
-Glass material (layered translucency + backdrop blur/saturate + specular
-edge highlights + soft shadows, over a very subtle ambient color glow for
-the glass to refract). The profile switcher and the "Apply to device" bar
-are floating glass toolbars with content scrolling beneath them. System blue
-is the single accent color; iOS-style switches, capsule buttons and segmented
-controls have elastic press transitions. Respects the system
-"Reduce transparency / Reduce motion / Increase contrast" settings.
-Light / dark / follow-system appearance (switch at the bottom of the sidebar).
+- Auto-detects local peripherals on launch (USB HID enumeration); demo mode off by default
+- Device catalog of 4,887 entries / 764 brands, searchable on the Devices page
+- Shows only protocol-supported controls: DPI, polling rate, button remapping, RGB lighting, headset EQ / sidetone, …
+- Writes use backup + read-back verification, auto-restoring if unconfirmed within 15 seconds
+- Profiles hold settings for all devices and can auto-switch by foreground game process
+- Light / dark / follow-system appearance, Apple HIG / Liquid Glass style UI
+- If a device isn't detected, Settings → "Peripheral detection diagnostics" copies a report in one click
 
-- **Devices**: all peripherals in one list (model/brand/connection/battery),
-  current profile switcher on top; tap a device for settings: DPI stages,
-  polling rate (125–8000 Hz), button remapping, RGB lighting,
-  headset 5-band EQ + presets, sidetone
-- **Profiles**: one profile holds settings for all devices, auto-switching
-  by foreground game process (e.g. Overwatch.exe)
-- **Settings**: demo mode, auto-switching, minimize to tray, language;
-  brand adapter (PeriHub / OpenMouse / HeadsetControl / OpenRGB)
-  install status also lives here
-- Config stored as local JSON; no account, no telemetry
+## Supported brands
 
-## Roadmap
+Logitech, Razer, SteelSeries, Corsair, ASUS ROG/TUF, MSI, Gigabyte AORUS,
+HyperX, Cooler Master, Roccat, EVGA, NZXT, Alienware, Cherry, Ducky,
+Lenovo Legion, plus ATK, MCHOSE, Pulsar, Lamzu, WLMouse, VGN, Rapoo,
+Dareu, AJAZZ, Royal Kludge, AULA, and more.
+Being in the catalog doesn't mean everything is adjustable — what you can
+change is exactly what the device page shows.
 
-### Protocol phase done (2026-12-18); next: real-hardware verification
+## Development
 
-Brand protocol codecs are integrated per `docs/protocol-notes.md`, and the
-Windows HID transport layer is implemented (FFI). Next step is acceptance
-testing of detection and writes on a real Windows machine (the diagnostics
-page copies results in one click). Remaining items with no public upstream
-protocol (MCHOSE DPI writes, Corsair lighting, SteelSeries actuation, etc.)
-follow the standing rule: not done, not shown, until upstream publishes.
-macOS IOHID transport is still TBD (Windows FFI and Linux hidraw are done).
+```bash
+bun run start        # build the frontend and start; open http://localhost:17654
+bun test             # unit tests
+bun run compile      # package a single-file executable at dist/uniperi
+bun run compile:win  # cross-compile the Windows server dist/UniPeri.exe
+```
 
-### Later
+Zero runtime dependencies — no `bun install` needed. The Windows
+standalone-window shell lives in `shell/` (C# WinForms + WebView2,
+.NET 8, embeds the server exe at publish time).
 
-1. macOS HID enumeration and write transport (IOHID native bindings)
-2. Tray residency + foreground-app watching (system-level profile auto-switch)
-3. Tauri desktop shell (core unchanged) to cut binary size
-4. Community device database: model PIDs and capability tables via PR
+## Tech stack
 
-## Test report (v0.1.0 pre-release self-test, 2026-12-18)
-
-Dev environment is Linux with no Windows machine; the following was actually
-run before packaging:
-
-| Item | Method | Result |
-|---|---|---|
-| Unit tests | `bun test` (protocol byte fixtures, catalog coverage, Windows transport pure functions, simulated enumeration) | 61 pass / 0 fail |
-| Simulated Windows enumeration | Mock SetupAPI/HidD records (Logitech/Razer/ATK/ROG/SteelSeries Arctis/MCHOSE/MSI + unknown brand) through the full matching pipeline | Brand/model/type/controls correct; MCHOSE battery-only, MSI no controls, unknown brand filtered |
-| Single-file binary smoke test | Same code compiled as a Linux single-file binary; request `/`, `/app.js`, `/api/state`, `/api/diagnostics`, `/api/catalog` | All 200, demo fallback works, log file generated |
-| GUI screenshots | Headless Chromium opens Devices/Settings and clicks "Detect" | 0 page errors (see docs/screenshot-*.png) |
-| Windows EXE | `bun build --compile --target=bun-windows-x64` cross-compile, checked with `file` | PE32+ x86-64 |
-| EXE under Wine | No Wine on this machine and not quickly installable (no apt cache, /tmp too small) | **Not tested** |
-
-**Only a real Windows machine can verify**: SetupAPI/HidD FFI enumeration of
-real peripherals, HidD_SetFeature/WriteFile writes with read-back, and the
-SmartScreen flow. For the first real run, quit vendor drivers first; if a
-device isn't detected, use Settings → "Copy diagnostics" to report back.
+Bun + TypeScript in a single process (backend API + static GUI),
+hand-written vanilla TS frontend (~13 KB), no Electron, no accounts or
+cloud. Windows uses SetupAPI/HidD FFI for enumeration and writes, Linux
+uses hidraw; listens on 127.0.0.1 only, no outbound traffic.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Upstream projects keep their own licenses
-(see table above). UniPeri is not affiliated with any peripheral vendor.
+MIT, see [LICENSE](LICENSE). Device catalog and protocol information
+reference open-source projects including PeriHub, OpenMouse, OpenKey / VIA,
+libratbag, HeadsetControl and OpenRGB, each under its own license.
+UniPeri is not affiliated with any peripheral vendor.
