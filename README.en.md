@@ -93,39 +93,6 @@ The goal is "lighter than vendor drivers and existing open-source projects":
   move to a Tauri shell later without core changes. See
   `docs/ARCHITECTURE.md`.
 
-## Protocol implementation status (honest list)
-
-"Implemented" = codec complete + byte-level unit tests passing,
-**still pending real-hardware write verification**.
-Details, sources and licenses: `docs/protocol-notes.md`.
-
-| Brand | Status | Implemented | Notes |
-|---|---|---|---|
-| Razer | ✅ implemented | DPI, polling rate (incl. 8K), lighting/per-row frames, game mode, battery | 90-byte reports + XOR CRC |
-| VIA/QMK keyboards | ✅ implemented | Keymap get/set, layers, lighting channels, save | Standard protocol (Keychron etc.) |
-| Logitech | 🟡 partial | HID++ discovery, DPI, polling rate, battery | Lighting/onboard/sidetone/EQ partial, parameters need real-device confirmation |
-| ATK | 🟡 partial | EEPROM reports, DPI stages, polling rate, battery | Button-mapping region TBD |
-| SteelSeries | 🟡 partial | Mouse DPI/polling/color, battery, Apex lighting frames | Actuation point awaits public protocol |
-| MCHOSE | 🟡 partial | Battery (A5 gen-1 / Realtek family) | DPI etc. writes await captures |
-| Corsair | 🟡 partial | NXP/Bragi frames (experimental), battery | Lighting needs per-model LED maps |
-| Headsets (generic) | 🟡 partial | Arctis battery/sidetone/ChatMix parsing, Logitech sidetone/EQ encoding | Other brands per-model TBD |
-| ASUS ROG/TUF | 🟡 partial | Mouse DPI/polling/LED/profile switching (libratbag facts); Aura keyboard lighting (OpenKey/OpenRGB facts) | Battery/remapping per model |
-| Glorious/Redragon etc. (SinoWealth) | 🟡 partial | Command frames, DPI/polling raw-value codecs, config read | Config block needs read-modify-write of the whole block |
-| Wooting | 🟡 partial | RGB SDK lighting | Actuation/rapid trigger not in the public SDK — not done |
-| Dareu | 🟡 partial | TG/HS keyboard polling rate, lighting, battery query | Remapping/magnetic switches per model |
-| WLMouse/Lamzu/Pulsar/VGN etc. (Compx family) | 🟡 partial | Page command frames, DPI stage codecs | Per-model page/command maps |
-| MSI / Gigabyte AORUS / NZXT / Alienware / Cherry / Ducky / Fnatic / Mountain / AOC / Lenovo Legion etc. | ⚪ catalog-only | In device catalog, detected | No public upstream protocol encoder — no fake settings shown |
-
-> Decision (2026-12-18): features with no public upstream protocol
-> (MCHOSE DPI writes, Corsair lighting LED maps, SteelSeries actuation, etc.)
-> are not implemented and not reverse-engineered via packet capture;
-> they'll be added if/when upstream publishes them. UniPeri only integrates
-> existing open-source protocol work.
-> UI decision (same day): unsupported features are **not shown in the UI** —
-> a device's settings page only renders controls its protocol actually
-> supports (no greyed-out placeholders, no "not supported" hints);
-> catalog-only devices show basic info/battery only. Coverage breadth first.
-
 ## Device catalog coverage
 
 Fully integrated from upstream supported-device lists (facts: brand / model /

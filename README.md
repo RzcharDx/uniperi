@@ -78,31 +78,6 @@ bun run compile:win:host   # 在 Windows 上构建时用这个，额外带图标
   架构上核心层（设备库 / 协议 / 配置 / 适配器）与 GUI 完全解耦，
   后续可平移到 Tauri 壳，核心代码不用改。详见 `docs/ARCHITECTURE.md`。
 
-## 协议实现状态（诚实清单）
-
-「已实现」= 编解码完成 + 字节级单测通过，**仍待真机写入验证**。
-详情与来源/许可证见 `docs/protocol-notes.md`。
-
-| 品牌 | 状态 | 已实现 | 说明 |
-|---|---|---|---|
-| Razer 雷蛇 | ✅ implemented | DPI、回报率（含 8K）、灯光/逐行帧、游戏模式、电量 | 90B 报文 + XOR CRC |
-| VIA/QMK 键盘 | ✅ implemented | 键位 get/set、层、灯光通道、保存 | Keychron 等标准协议 |
-| Logitech 罗技 | 🟡 partial | HID++ 发现、DPI、回报率、电量 | 灯光/板载/侧音/EQ 部分，待真机确认参数 |
-| ATK | 🟡 partial | EEPROM 报文、DPI 档位、回报率、电量 | 按键映射区待补 |
-| SteelSeries 赛睿 | 🟡 partial | 鼠标 DPI/回报率/颜色、电量、Apex 灯光帧 | 触发行程待公开协议 |
-| MCHOSE 迈从 | 🟡 partial | 电量（A5 一代/Realtek 系） | DPI 等写入待抓包 |
-| Corsair 海盗船 | 🟡 partial | NXP/Bragi 帧（实验）、电量 | 灯光待逐型号 LED 图 |
-| 耳机（通用） | 🟡 partial | Arctis 电量/侧音/ChatMix 解析、罗技侧音/EQ 编码 | 其余品牌逐型号待补 |
-| ASUS ROG/TUF 华硕 | 🟡 partial | 鼠标 DPI/回报率/LED/配置切换（libratbag 事实）；Aura 键盘灯光（OpenKey/OpenRGB 事实） | 电量/改键逐型号 |
-| Glorious/红龙等 SinoWealth | 🟡 partial | 命令帧、DPI/回报率原始值编解码、配置读取 | 配置块需读-改-写整包 |
-| Wooting | 🟡 partial | RGB SDK 灯光 | 触发行程/快速触发不在公开 SDK，不做 |
-| Dareu 达尔优 | 🟡 partial | TG/HS 键盘回报率、灯光、电量查询 | 改键/磁轴逐型号 |
-| WLMouse/Lamzu/Pulsar/VGN 等 Compx 系 | 🟡 partial | 页命令帧、DPI 档位编解码 | 逐型号页/命令图 |
-| MSI/技嘉AORUS/NZXT/Alienware/Cherry/Ducky/Fnatic/Mountain/AOC/联想拯救者等 | ⚪ catalog-only | 设备目录收录、识别 | 上游无公开协议编码器，不显示假设置 |
-
-> 决策（2026-12-18）：上游开源项目没有公开协议的功能（迈从 DPI 写入、海盗船灯光 LED 图、赛睿触发行程等）不做、不抓包逆向；等上游公开后再接。UniPeri 只整合已有开源协议成果。
-> 界面决策（同日）：不支持的功能**不在界面显示**——设备设置页只渲染该设备协议真正支持的控件（无灰色占位、无「不支持」提示）；仅目录收录的设备只显示基本信息/电量。优先覆盖广度。
-
 ## 设备目录覆盖
 
 从上游支持列表全量整合（事实：品牌/型号/VID/PID/协议族）：PeriHub（MIT）、
